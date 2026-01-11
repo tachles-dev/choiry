@@ -1,0 +1,1 @@
+{"version":3,"file":"compose.d.ts","sourceRoot":"","sources":["../../src/composer/compose.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,cAAc,EAAiC,MAAM,YAAY,CAAC;AAIhF,OAAO,KAAK,EAAE,cAAc,EAAE,aAAa,EAAE,MAAM,SAAS,CAAC;AAiQ7D,wBAAgB,gBAAgB,CAAC,MAAM,EAAE,cAAc,EAAE,OAAO,EAAE,cAAc,GAAG,aAAa,CAQ/F"}

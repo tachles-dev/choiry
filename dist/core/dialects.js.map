@@ -1,0 +1,1 @@
+{"version":3,"file":"dialects.js","sourceRoot":"","sources":["../../src/core/dialects.ts"],"names":[],"mappings":";;;AAMA,4CASC;AAfD,kDAAsD;AAI7C,gGAJA,0BAAe,OAIA;AAHxB,8CAAkD;AAGxB,8FAHjB,sBAAa,OAGiB;AAEvC,SAAgB,gBAAgB,CAAC,IAAY;IAC3C,QAAQ,IAAI,EAAE,CAAC;QACb,KAAK,UAAU;YACb,OAAO,0BAAe,CAAC;QACzB,KAAK,QAAQ;YACX,OAAO,sBAAa,CAAC;QACvB;YACE,OAAO,SAAS,CAAC;IACrB,CAAC;AACH,CAAC"}

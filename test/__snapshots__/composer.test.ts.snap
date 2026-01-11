@@ -1,0 +1,19 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`composer > generates Level 1–2 read-only QueryPlans for prisma fixture 1`] = `
+[
+  "Order:COUNT:countOrder",
+  "Order:COUNT_BY_STATUS:countOrderByStatus",
+  "Order:EXISTS:existsOrder",
+  "Order:FIND_BY_ID:findOrderById",
+  "Order:FIND_MANY:findOrderMany",
+  "Order:LIST_RECENT:listRecentOrder",
+  "Order:SUM_OVER_TIME:sumOrderCurrencyOverTime",
+  "User:COUNT:countUser",
+  "User:EXISTS:existsUser",
+  "User:FIND_BY_ID:findUserById",
+  "User:FIND_MANY:findUserMany",
+  "User:FIND_WITH_RELATION:findUserWithOrder",
+  "User:LIST_RECENT:listRecentUser",
+]
+`;

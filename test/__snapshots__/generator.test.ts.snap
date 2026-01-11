@@ -1,0 +1,36 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generator > generates deterministic file set 1`] = `
+[
+  {
+    "hasBanner": true,
+    "path": "diagnostics.json",
+    "sha256": "dcbff9152c8b5db8e2d5883038c49ad7745a5db84afe4255ba215d945431e13d",
+  },
+  {
+    "hasBanner": false,
+    "path": "index.ts",
+    "sha256": "b826f3dd4e779e0b010365336ef84daa30fc8ab7ef9dd4df7f28dc073df0f46d",
+  },
+  {
+    "hasBanner": false,
+    "path": "queries/index.ts",
+    "sha256": "b9a044a5038edb6e760f8e24d9c0020afc7f65e91205902b9968e68bc84195f9",
+  },
+  {
+    "hasBanner": true,
+    "path": "queries/order.ts",
+    "sha256": "84eb272403820eb410c442da680c4c57e907b95ccbf429611e6b078c78048749",
+  },
+  {
+    "hasBanner": true,
+    "path": "queries/user.ts",
+    "sha256": "e20e19cc7d1ef86ec36cf499b31b6d60cd9ba513d5e293ab784fd8b67113243c",
+  },
+  {
+    "hasBanner": false,
+    "path": "types.ts",
+    "sha256": "23f632b5c6cdef36535ba1ed9bebe863afe43e9fa017c572c6d70e5682dd0dd8",
+  },
+]
+`;

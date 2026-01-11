@@ -1,0 +1,42 @@
+import type { RawSchemaInput } from "./contract";
+
+export function mergeRawSchemaInputs(inputs: RawSchemaInput[]): RawSchemaInput {
+  const entities = new Map<string, RawSchemaInput["entities"][number]>();
+  const relationships: RawSchemaInput["relationships"] = [];
+  const enums = new Map<string, string[]>();
+
+  for (const input of inputs) {
+    for (const e of input.entities) {
+      // Key by schema-qualified name if present
+      const key = e.schema ? `${e.schema}.${e.name}` : e.name;
+      entities.set(key, e);
+    }
+    relationships.push(...input.relationships);
+
+    for (const en of input.enums ?? []) {
+      enums.set(en.name, [...en.values]);
+    }
+  }
+
+  const merged = {
+    entities: [...entities.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([, e]) => e),
+    relationships: relationships
+      .slice()
+      .sort((a, b) => {
+        const ak = `${a.from.entity}.${a.from.attribute}->${a.to.entity}.${a.to.attribute}`;
+        const bk = `${b.from.entity}.${b.from.attribute}->${b.to.entity}.${b.to.attribute}`;
+        return ak.localeCompare(bk);
+      }),
+    ...(enums.size > 0
+      ? {
+          enums: [...enums.entries()]
+            .sort((a, b) => a[0].localeCompare(b[0]))
+            .map(([name, values]) => ({ name, values })),
+        }
+      : {}),
+  } satisfies RawSchemaInput;
+
+  return merged;
+}

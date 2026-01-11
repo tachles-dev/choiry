@@ -1,0 +1,1 @@
+{"version":3,"file":"junction.d.ts","sourceRoot":"","sources":["../../src/analyzer/junction.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,UAAU,EAAE,OAAO,EAAE,MAAM,YAAY,CAAC;AAUtD,MAAM,WAAW,wBAAwB;IACvC,eAAe,EAAE,MAAM,CAAC;CACzB;AAED,wBAAgB,gBAAgB,CAC9B,MAAM,EAAE,GAAG,CAAC,MAAM,EAAE,OAAO,CAAC,EAC5B,WAAW,EAAE,UAAU,EAAE,EACzB,OAAO,GAAE,wBAAiD,GACzD,UAAU,EAAE,CA2Cd"}

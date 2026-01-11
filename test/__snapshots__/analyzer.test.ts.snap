@@ -1,0 +1,8 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`analyzer > applies semantic tags and derives relations for prisma fixture 1`] = `
+[
+  "MANY_TO_ONE:Order.userId->User.id",
+  "ONE_TO_MANY:User.id->Order.userId",
+]
+`;
