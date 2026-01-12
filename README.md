@@ -2,21 +2,41 @@
 
 Choiry is a generic-first, type-aware code generator that watches your schema and generates safe (SELECT-only by default), typed query utilities.
 
+## Requirements
+
+- Node.js >= 18
+- npm (or your preferred package manager)
+
 Current status (MVP):
 - Parse schema inputs (Prisma `.prisma` and Postgres-flavored `.sql` `CREATE TABLE`)
 - Convert to canonical IR + analyze semantics/relations
 - Compose deterministic SELECT-only query plans
-- Generate a Kysely-oriented TypeScript SDK via `ts-morph`
+- Generate a TypeScript SDK via `ts-morph` (Kysely *or* parameterized raw SQL)
 - Atomic writes with no-op (hash) skipping
 - `watch` mode (debounce + single-flight generation)
 - `validate` mode (IR-only and optional Postgres `EXPLAIN`)
 
+## Install
+
+Published to npm as `@tachles/choiry`.
+
+- One-off CLI via npx: `npx @tachles/choiry --help`
+- Or install locally: `npm i -D @tachles/choiry`
+
 ## Dev
 
 - Build: `npm run build`
+- Typecheck: `npm run typecheck`
 - Test: `npm test`
 
 ## CLI (dev)
+
+## Output formats
+
+Set `output.queryFormat` in `choiry.config.ts`:
+
+- `"kysely"` (default): generated functions accept `Kysely<DB>`.
+- `"raw-sql"`: generated code exports `*Prompt()` helpers that return `{ sql, params }` and functions that accept a tiny `SqlExecutor` interface (so you can use `pg`, `better-sqlite3`, mysql drivers, etc.). All values are passed as parameters (no string interpolation).
 
 ### Published (recommended)
 
@@ -50,4 +70,22 @@ Useful flags:
 - `validate --json`
 - `validate --strict`
 
+Note: the CLI loads `choiry.config.ts` at runtime using `ts-node/register/transpile-only`.
+
 For `validation.mode: "db-explain"`, set the env var named by `validation.connectionStringEnv` (default template uses `DATABASE_URL`).
+
+## Examples
+
+- Prisma SQLite + Express: [examples/prisma-sqlite-express/README.md](examples/prisma-sqlite-express/README.md)
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Security
+
+See [SECURITY.md](SECURITY.md).
+
+## License
+
+ISC — see [LICENSE](LICENSE).

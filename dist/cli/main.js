@@ -34,7 +34,7 @@ async function runPipelineOnce(config, options) {
         maxLevel: config.questions.maxLevel,
         readOnly: config.questions.readOnly,
     });
-    const generated = (0, generator_1.generateOutputFiles)(ir, composed.plans);
+    const generated = (0, generator_1.generateOutputFiles)(ir, composed.plans, { queryFormat: config.output.queryFormat });
     const base = {
         adapterName: adapter.name,
         dialectName: ir.dialect,
@@ -58,7 +58,7 @@ function nowStamp() {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 function configTemplate() {
-    return `import { defineConfig } from "choiry";
+    return `import { defineConfig } from "@tachles/choiry";
 
 export default defineConfig({
   schema: {
@@ -105,7 +105,12 @@ export default defineConfig({
 }
 async function run() {
     const program = new commander_1.Command();
+    // Expose version for debugging npx cache / install issues.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const pkg = require("../../package.json");
     program.name("choiry").description("Choiry: generic-first, type-aware query SDK generator");
+    if (pkg.version)
+        program.version(pkg.version);
     program
         .command("init")
         .description("Create a choiry.config.ts in the current directory")

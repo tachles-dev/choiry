@@ -85,6 +85,43 @@ export function writeGeneratedOutput(outputDir: string, files: GeneratedFile[]):
 
   fs.mkdirSync(tmpDir, { recursive: true });
 
+  const writeInPlace = (): void => {
+    fs.mkdirSync(absOutputDir, { recursive: true });
+
+    const desiredRelPaths = new Set(files.map((f) => f.relativePath));
+
+    // Delete files that are no longer generated.
+    for (const abs of readAllFiles(absOutputDir)) {
+      const rel = path.relative(absOutputDir, abs).replace(/\\/g, "/");
+      if (!desiredRelPaths.has(rel)) {
+        try {
+          fs.rmSync(abs, { force: true });
+        } catch {
+          // ignore
+        }
+      }
+    }
+
+    // Write/update generated files (best-effort atomic per file).
+    for (const f of files) {
+      assertRelativePathSafe(f.relativePath);
+      const absTarget = path.resolve(absOutputDir, f.relativePath);
+      if (!absTarget.startsWith(absOutputDir)) throw new Error(`Refusing to write outside output dir: ${f.relativePath}`);
+      fs.mkdirSync(path.dirname(absTarget), { recursive: true });
+
+      const tmpFile = absTarget + `.choiry-tmp-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      fs.writeFileSync(tmpFile, f.content, { encoding: "utf8" });
+
+      // On Windows, renaming over an existing file can fail; remove first.
+      try {
+        fs.rmSync(absTarget, { force: true });
+      } catch {
+        // ignore
+      }
+      fs.renameSync(tmpFile, absTarget);
+    }
+  };
+
   try {
     for (const f of files) {
       assertRelativePathSafe(f.relativePath);
@@ -97,7 +134,19 @@ export function writeGeneratedOutput(outputDir: string, files: GeneratedFile[]):
     const backupDir = path.join(parentDir, `.choiry-prev-${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
     if (fs.existsSync(absOutputDir)) {
-      fs.renameSync(absOutputDir, backupDir);
+      try {
+        fs.renameSync(absOutputDir, backupDir);
+      } catch (e) {
+        const err = e as NodeJS.ErrnoException;
+        if (err.code === "EPERM" || err.code === "EBUSY") {
+          // Likely Windows/VS Code file lock in the output directory.
+          // Fall back to per-file atomic writes.
+          writeInPlace();
+          if (fs.existsSync(tmpDir)) fs.rmSync(tmpDir, { recursive: true, force: true });
+          return { changed: true, outputDir: absOutputDir, fileCount: files.length, hash: desiredHash };
+        }
+        throw err;
+      }
     }
 
     fs.renameSync(tmpDir, absOutputDir);

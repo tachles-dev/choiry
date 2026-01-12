@@ -1,19 +1,38 @@
 {
   "name": "@tachles/choiry",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "description": "Generic-first, type-aware query SDK generator",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "prepack": "npm run build",
-    "prepublishOnly": "npm test && npm run build",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
     "test": "vitest run"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "sql",
+    "query",
+    "codegen",
+    "generator",
+    "typescript",
+    "prisma",
+    "postgres",
+    "kysely"
+  ],
+  "author": "Choiry contributors",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
   "publishConfig": {
     "access": "public"
   },
@@ -22,12 +41,12 @@
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "devDependencies": {
     "@types/node": "^25.0.6",
     "@types/pg": "^8.15.5",
-    "ts-node": "^10.9.2",
     "typescript": "^5.9.3",
     "vitest": "^3.2.4"
   },
@@ -35,8 +54,10 @@
     "chokidar": "^4.0.3",
     "commander": "^14.0.1",
     "fast-glob": "^3.3.3",
+    "kysely": "^0.28.9",
     "pg": "^8.16.3",
     "ts-morph": "^27.0.2",
+    "ts-node": "^10.9.2",
     "zod": "^4.3.5"
   }
 }

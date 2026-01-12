@@ -1,5 +1,40 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`generator > generates deterministic file set (raw-sql) 1`] = `
+[
+  {
+    "hasBanner": true,
+    "path": "diagnostics.json",
+    "sha256": "dcbff9152c8b5db8e2d5883038c49ad7745a5db84afe4255ba215d945431e13d",
+  },
+  {
+    "hasBanner": false,
+    "path": "index.ts",
+    "sha256": "b826f3dd4e779e0b010365336ef84daa30fc8ab7ef9dd4df7f28dc073df0f46d",
+  },
+  {
+    "hasBanner": false,
+    "path": "queries/index.ts",
+    "sha256": "b9a044a5038edb6e760f8e24d9c0020afc7f65e91205902b9968e68bc84195f9",
+  },
+  {
+    "hasBanner": true,
+    "path": "queries/order.ts",
+    "sha256": "faf14fb77625e36c7b8457a91d5960dec5fda9d2c08e73b95b5c78b996ae0491",
+  },
+  {
+    "hasBanner": true,
+    "path": "queries/user.ts",
+    "sha256": "9c1cc218e57fdfe6bc8d4784b71cc7e28694ac2162b9d21810ee83f66362bfea",
+  },
+  {
+    "hasBanner": false,
+    "path": "types.ts",
+    "sha256": "4423903576699fcd936666f3f000be5be114ee0383fe2e006a79aae40d049313",
+  },
+]
+`;
+
 exports[`generator > generates deterministic file set 1`] = `
 [
   {

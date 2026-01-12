@@ -72,6 +72,40 @@ function writeGeneratedOutput(outputDir, files) {
     const parentDir = node_path_1.default.dirname(absOutputDir);
     const tmpDir = node_path_1.default.join(parentDir, `.choiry-tmp-${Date.now()}-${Math.random().toString(16).slice(2)}`);
     node_fs_1.default.mkdirSync(tmpDir, { recursive: true });
+    const writeInPlace = () => {
+        node_fs_1.default.mkdirSync(absOutputDir, { recursive: true });
+        const desiredRelPaths = new Set(files.map((f) => f.relativePath));
+        // Delete files that are no longer generated.
+        for (const abs of readAllFiles(absOutputDir)) {
+            const rel = node_path_1.default.relative(absOutputDir, abs).replace(/\\/g, "/");
+            if (!desiredRelPaths.has(rel)) {
+                try {
+                    node_fs_1.default.rmSync(abs, { force: true });
+                }
+                catch {
+                    // ignore
+                }
+            }
+        }
+        // Write/update generated files (best-effort atomic per file).
+        for (const f of files) {
+            assertRelativePathSafe(f.relativePath);
+            const absTarget = node_path_1.default.resolve(absOutputDir, f.relativePath);
+            if (!absTarget.startsWith(absOutputDir))
+                throw new Error(`Refusing to write outside output dir: ${f.relativePath}`);
+            node_fs_1.default.mkdirSync(node_path_1.default.dirname(absTarget), { recursive: true });
+            const tmpFile = absTarget + `.choiry-tmp-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+            node_fs_1.default.writeFileSync(tmpFile, f.content, { encoding: "utf8" });
+            // On Windows, renaming over an existing file can fail; remove first.
+            try {
+                node_fs_1.default.rmSync(absTarget, { force: true });
+            }
+            catch {
+                // ignore
+            }
+            node_fs_1.default.renameSync(tmpFile, absTarget);
+        }
+    };
     try {
         for (const f of files) {
             assertRelativePathSafe(f.relativePath);
@@ -83,7 +117,21 @@ function writeGeneratedOutput(outputDir, files) {
         }
         const backupDir = node_path_1.default.join(parentDir, `.choiry-prev-${Date.now()}-${Math.random().toString(16).slice(2)}`);
         if (node_fs_1.default.existsSync(absOutputDir)) {
-            node_fs_1.default.renameSync(absOutputDir, backupDir);
+            try {
+                node_fs_1.default.renameSync(absOutputDir, backupDir);
+            }
+            catch (e) {
+                const err = e;
+                if (err.code === "EPERM" || err.code === "EBUSY") {
+                    // Likely Windows/VS Code file lock in the output directory.
+                    // Fall back to per-file atomic writes.
+                    writeInPlace();
+                    if (node_fs_1.default.existsSync(tmpDir))
+                        node_fs_1.default.rmSync(tmpDir, { recursive: true, force: true });
+                    return { changed: true, outputDir: absOutputDir, fileCount: files.length, hash: desiredHash };
+                }
+                throw err;
+            }
         }
         node_fs_1.default.renameSync(tmpDir, absOutputDir);
         if (node_fs_1.default.existsSync(backupDir)) {

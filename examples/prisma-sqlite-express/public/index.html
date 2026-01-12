@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Choiry Analytics Demo</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div>
+        <h1>Choiry Analytics Demo</h1>
+        <p class="sub">Prisma + SQLite + generated raw-SQL prompts</p>
+      </div>
+      <div class="actions">
+        <button id="seedBtn">Reset + Seed (100 users / 1000 posts)</button>
+        <a class="link" href="http://localhost:3000/health" target="_blank">/health</a>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <h2>Overview</h2>
+        <div id="overview" class="kpis"></div>
+      </section>
+
+      <section class="card span2">
+        <h2>Query Explorer</h2>
+        <p class="muted">
+          Browse generated Choiry queries, build filters, preview SQL prompts, and execute safely against your dev DB.
+        </p>
+
+        <details class="help" open>
+          <summary>How to use Query Explorer</summary>
+          <div class="help__body">
+            <ol>
+              <li>
+                Pick a <b>Namespace</b> (table) and a <b>Function</b> (question).
+              </li>
+              <li>
+                Choose a <b>Mode</b>:
+                <ul>
+                  <li><b>Prompt</b>: shows the generated <code>{ sql, params }</code> without running it.</li>
+                  <li><b>Execute</b>: runs the generated query and returns rows.</li>
+                </ul>
+              </li>
+              <li>
+                Edit <b>Params (JSON)</b>:
+                <ul>
+                  <li>Click <b>Template</b> to auto-fill a reasonable JSON shape for that function.</li>
+                  <li>Most “findMany” functions accept <code>{ where, limit, offset }</code>.</li>
+                  <li>Most “ById/exists/With” functions accept <code>{ id }</code>.</li>
+                </ul>
+              </li>
+              <li>
+                Click <b>Run</b>. The response includes the mode, selected function, and either prompts or rows.
+              </li>
+            </ol>
+
+            <p class="muted">
+              Notes:
+              <ul>
+                <li><b>Prompt vs Execute</b> uses the generated code in <code>src/choiry/queries</code>.</li>
+                <li><b>Execute</b> uses a small DB adapter (Prisma-backed <code>SqlExecutor</code>) and only runs generated SQL (no freeform SQL textbox).</li>
+                <li>If you open this file via <code>file://</code>, API calls will target <code>http://localhost:3000</code> automatically.</li>
+              </ul>
+            </p>
+          </div>
+        </details>
+        <div class="explorer">
+          <aside class="explorer__side">
+            <div class="field">
+              <label>Namespace</label>
+              <select id="qeNamespace"></select>
+            </div>
+            <div class="field">
+              <label>Function</label>
+              <select id="qeFunction"></select>
+            </div>
+            <div class="field">
+              <label>Mode</label>
+              <select id="qeMode">
+                <option value="prompt">Prompt (sql + params)</option>
+                <option value="execute">Execute (rows)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Params (JSON)</label>
+              <div id="qeHint" class="hint"></div>
+              <textarea id="qeParams" rows="10" spellcheck="false"></textarea>
+              <div class="row">
+                <button id="qeTemplateBtn" type="button">Template</button>
+                <button id="qeRunBtn" type="button">Run</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Tables</label>
+              <div id="qeTables" class="pillbox"></div>
+            </div>
+          </aside>
+          <section class="explorer__main">
+            <div class="field">
+              <label>Result</label>
+              <pre id="qeOut" class="pre"></pre>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Top Posts by Views</h2>
+        <div id="topPostsChart" class="chart"></div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Post</th>
+              <th class="num">Views</th>
+              <th class="num">Reads</th>
+              <th class="num">Avg Read (s)</th>
+              <th class="num">Jaggy %</th>
+            </tr>
+          </thead>
+          <tbody id="topPostsTable"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>Top Users by Views</h2>
+        <div id="topUsersChart" class="chart"></div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th class="num">Views</th>
+              <th class="num">Reads</th>
+              <th class="num">Completion</th>
+              <th class="num">Avg Speed</th>
+            </tr>
+          </thead>
+          <tbody id="topUsersTable"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>Sample Queries (Generated)</h2>
+        <p class="muted">
+          These endpoints use generated Choiry queries (raw-sql prompts) executed via a tiny Prisma-backed SqlExecutor.
+        </p>
+        <div class="row">
+          <button id="loadUsersBtn">Load 10 users</button>
+          <button id="loadPostsBtn">Load 10 posts</button>
+        </div>
+        <pre id="sampleOut" class="pre"></pre>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Tip: if you got here without seeding, click “Reset + Seed”.</span>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

@@ -40,4 +40,30 @@ describe("generator", () => {
 
     expect(summary).toMatchSnapshot();
   });
+
+  it("generates deterministic file set (raw-sql)", async () => {
+    const schemaPath = path.resolve(__dirname, "fixtures/prisma-basic/schema.prisma");
+
+    const diagnostics = new DiagnosticsCollector();
+    const raw = await prismaAdapter.parse([schemaPath]);
+
+    const dialect = getDialectMapper("prisma");
+    if (!dialect) throw new Error("missing prisma dialect mapper");
+
+    const ir = analyzeSchema(toIR(raw, { dialect, diagnostics }));
+    const composed = composeQuestions(ir, { maxLevel: 2, readOnly: true });
+
+    const out = generateOutputFiles(ir, composed.plans, { queryFormat: "raw-sql" });
+
+    const summary = out.files
+      .slice()
+      .sort((a, b) => a.relativePath.localeCompare(b.relativePath))
+      .map((f) => ({
+        path: f.relativePath,
+        sha256: hash(f.content),
+        hasBanner: f.relativePath.endsWith(".ts") ? f.content.includes("@generated") : true,
+      }));
+
+    expect(summary).toMatchSnapshot();
+  });
 });

@@ -16,11 +16,12 @@ import { resolveAdapterFromPaths } from "../parser/resolveAdapter";
 import { toIR } from "../parser/toIr";
 import { ExitCode } from "../utils/exitCodes";
 import { validateDbExplainPostgres, validateIrOnly } from "../validate";
+import type { QueryFormat } from "../config/types";
 
 type PipelineConfig = {
   schema: { paths: string[]; dialect: "auto" | "postgres" | "prisma" };
   questions: { maxLevel: number; readOnly: boolean };
-  output: { dir: string };
+  output: { dir: string; queryFormat: QueryFormat };
 };
 
 type PipelineResultBase = {
@@ -67,7 +68,7 @@ async function runPipelineOnce(config: PipelineConfig, options: { write: boolean
     readOnly: config.questions.readOnly,
   });
 
-  const generated = generateOutputFiles(ir, composed.plans);
+  const generated = generateOutputFiles(ir, composed.plans, { queryFormat: config.output.queryFormat });
 
   const base: PipelineResultBase = {
     adapterName: adapter.name,
@@ -97,7 +98,7 @@ function nowStamp(): string {
 }
 
 function configTemplate(): string {
-  return `import { defineConfig } from "choiry";
+  return `import { defineConfig } from "@tachles/choiry";
 
 export default defineConfig({
   schema: {
@@ -146,7 +147,12 @@ export default defineConfig({
 async function run(): Promise<void> {
   const program = new Command();
 
+  // Expose version for debugging npx cache / install issues.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const pkg = require("../../package.json") as { version?: string };
+
   program.name("choiry").description("Choiry: generic-first, type-aware query SDK generator");
+  if (pkg.version) program.version(pkg.version);
 
   program
     .command("init")

@@ -1,1 +1,27 @@
 node_modules/
+dist/
+coverage/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Env files
+.env
+.env.*
+
+# Editors/OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Prisma / engines / generated artifacts (examples)
+examples/**/generated/
+examples/**/prisma/prisma/
+**/query_engine-*.node
+**/libquery_engine-*.node
+**/*.dll.node.tmp*

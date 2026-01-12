@@ -1,0 +1,40 @@
+{
+  "name": "prisma-sqlite-express-choiry-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/src/server.js",
+    "build": "tsc",
+    "db:reset": "prisma migrate reset --force --skip-seed",
+    "db:seed": "prisma db seed",
+    "db:setup": "npm run db:reset && npm run db:seed",
+    "prisma:init": "prisma init --datasource-provider sqlite --output ../generated/prisma",
+    "prisma:migrate": "prisma migrate dev --name init",
+    "prisma:generate": "prisma generate",
+    "choiry:version": "npx @tachles/choiry@latest --version",
+    "choiry:generate": "npx @tachles/choiry@latest generate --config ./choiry.config.cts",
+    "choiry:watch": "npx @tachles/choiry@latest watch --config ./choiry.config.cts",
+    "choiry:inspect": "npx @tachles/choiry@latest inspect --config ./choiry.config.cts",
+    "choiry:validate": "npx @tachles/choiry@latest validate --config ./choiry.config.cts --json",
+    "choiry:version:local": "npx ../.. --version",
+    "choiry:generate:local": "npx ../.. generate --config ./choiry.config.cts",
+    "choiry:watch:local": "npx ../.. watch --config ./choiry.config.cts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.1",
+    "@tachles/choiry": "^1.0.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^25.0.6",
+    "prisma": "^6.2.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.3"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}

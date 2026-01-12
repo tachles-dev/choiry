@@ -1,5 +1,4 @@
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 
 import type { ChoiryConfig } from "./types";
 
@@ -17,9 +16,30 @@ export async function loadConfig(options: LoadConfigOptions = {}): Promise<{
 
   // Ensure TS config can be loaded in Node.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  require("ts-node/register/transpile-only");
+  try {
+    require("ts-node/register/transpile-only");
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    throw new Error(
+      [
+        "Choiry could not load TypeScript config because ts-node is missing.",
+        "",
+        `Missing module: ts-node/register/transpile-only (${msg})`,
+        "",
+        "Fix:",
+        "- If using npx, force the latest version: npx @tachles/choiry@latest generate",
+        "- Or clear npx cache / reinstall so dependencies are installed.",
+      ].join("\n")
+    );
+  }
 
-  const mod = await import(pathToFileURL(resolvedPath).href);
+  // Clear require cache so repeated calls (watch/reload) pick up config changes.
+  // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+  delete require.cache[resolvedPath];
+
+  // Load via CommonJS require so it works even when the consumer project is ESM.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const mod = require(resolvedPath) as { default?: unknown; config?: unknown };
   const config = (mod.default ?? mod.config) as unknown;
 
   if (!config || typeof config !== "object") {
