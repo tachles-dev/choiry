@@ -17,10 +17,11 @@ import { toIR } from "../parser/toIr";
 import { ExitCode } from "../utils/exitCodes";
 import { validateDbExplainPostgres, validateIrOnly } from "../validate";
 import type { QueryFormat } from "../config/types";
+import type { ChoiryPlanLevel } from "../core/levels";
 
 type PipelineConfig = {
   schema: { paths: string[]; dialect: "auto" | "postgres" | "prisma" };
-  questions: { maxLevel: number; readOnly: boolean };
+  questions: { maxLevel: ChoiryPlanLevel; readOnly: boolean };
   output: { dir: string; queryFormat: QueryFormat };
 };
 
@@ -119,6 +120,7 @@ export default defineConfig({
   },
 
   questions: {
+    // Levels: 0=point lookups, 1=lists/counts, 2=joins+aggregations
     maxLevel: 2,
     readOnly: true,
     multiHopJoins: false,
@@ -138,7 +140,8 @@ export default defineConfig({
   intelligence: {
     enabled: false,
     provider: "openai",
-    maxLevel: 4,
+    // LLM-proposed plans are also gated by levels: 0/1/2
+    maxLevel: 2,
   },
 });
 `;

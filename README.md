@@ -86,6 +86,30 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 See [SECURITY.md](SECURITY.md).
 
+## Disclaimer
+
+**IMPORTANT: This is a development tool, not a production-ready application.**
+
+Choiry is a code generator designed to be integrated into your development workflow. It:
+- Generates TypeScript code that you must review, test, and maintain
+- Requires configuration and customization for your specific use case
+- Should be thoroughly tested in your environment before production use
+- Is provided as-is without warranties of any kind
+
+You are responsible for:
+- Validating generated queries against your schema
+- Testing all generated code in your application context
+- Ensuring security and performance requirements are met
+- Understanding and maintaining the generated code
+
+**Use at your own risk. Always review generated code before deploying to production.**
+
 ## License
 
-ISC — see [LICENSE](LICENSE).
+ISC License - see [LICENSE](LICENSE).
+
+Copyright (c) 2024-2026 Choiry Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.

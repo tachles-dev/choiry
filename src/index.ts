@@ -6,6 +6,7 @@ export * from "./core/dialects";
 export * from "./core/diagnostics";
 export * from "./core/mapType";
 export * from "./core/queryPlan";
+export * from "./core/levels";
 
 export * from "./parser";
 

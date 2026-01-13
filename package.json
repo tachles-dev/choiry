@@ -1,6 +1,6 @@
 {
   "name": "@tachles/choiry",
-  "version": "1.0.3",
+  "version": "1.1.1",
   "description": "Generic-first, type-aware query SDK generator",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

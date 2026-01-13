@@ -79,6 +79,7 @@ export default defineConfig({
   },
 
   questions: {
+    // Levels: 0=point lookups, 1=lists/counts, 2=joins+aggregations
     maxLevel: 2,
     readOnly: true,
     multiHopJoins: false,
@@ -98,7 +99,8 @@ export default defineConfig({
   intelligence: {
     enabled: false,
     provider: "openai",
-    maxLevel: 4,
+    // LLM-proposed plans are also gated by levels: 0/1/2
+    maxLevel: 2,
   },
 });
 `;

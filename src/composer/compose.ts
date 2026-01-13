@@ -1,5 +1,6 @@
 import type { ChoirySchemaIR, ColumnIR, ScalarType, TableIR } from "../core/ir";
 import type { QueryPlan, QueryPlanKind, QueryPlanParam } from "../core/queryPlan";
+import { clampPlanLevel } from "../core/levels";
 import { toCamelCase, toPascalCase } from "../utils/naming";
 
 import type { ComposeOptions, ComposeResult } from "./types";
@@ -95,9 +96,10 @@ function findOneToManyRelations(
 function tablePlanSet(schema: ChoirySchemaIR, tableKey: string, table: TableIR, options: ComposeOptions): QueryPlan[] {
   const plans: QueryPlan[] = [];
   const row = rowTypeName(table);
+  const maxLevel = clampPlanLevel(options.maxLevel);
 
-  // Level 1: findById
-  if (options.maxLevel >= 1 && table.primaryKey.length > 0) {
+  // Level 0: point lookups (FIND_BY_ID, EXISTS)
+  if (maxLevel >= 0 && table.primaryKey.length > 0) {
     const pk = pkColumns(table);
     const params: QueryPlanParam[] = pk.map((c) => ({ name: c.name, tsType: columnTsType(c), optional: false }));
     plans.push(
@@ -123,8 +125,8 @@ function tablePlanSet(schema: ChoirySchemaIR, tableKey: string, table: TableIR, 
     );
   }
 
-  // Level 1: findMany
-  if (options.maxLevel >= 1) {
+  // Level 1: list + count
+  if (maxLevel >= 1) {
     const scalarCols = table.columns.filter((c) => c.scalarType !== "json");
     const whereShape = scalarCols
       .map((c) => `${c.name}?: ${columnTsType(c)}`)
@@ -166,7 +168,7 @@ function tablePlanSet(schema: ChoirySchemaIR, tableKey: string, table: TableIR, 
   }
 
   // Level 1 optional: listRecent
-  if (options.maxLevel >= 1 && hasSemantic(table, "created_at")) {
+  if (maxLevel >= 1 && hasSemantic(table, "created_at")) {
     plans.push(
       buildPlan(
         "LIST_RECENT",
@@ -180,7 +182,7 @@ function tablePlanSet(schema: ChoirySchemaIR, tableKey: string, table: TableIR, 
   }
 
   // Level 2: countByStatus
-  if (options.maxLevel >= 2) {
+  if (maxLevel >= 2) {
     const statuses = statusColumns(table);
     if (statuses.length > 0) {
       const statusCol = statuses[0]!;
@@ -199,7 +201,7 @@ function tablePlanSet(schema: ChoirySchemaIR, tableKey: string, table: TableIR, 
   }
 
   // Level 2: sumCurrencyOverTime (requires currency + created_at)
-  if (options.maxLevel >= 2) {
+  if (maxLevel >= 2) {
     const currencies = currencyColumns(table);
     const created = createdAtColumns(table);
     if (currencies.length > 0 && created.length > 0) {
@@ -227,7 +229,7 @@ function tablePlanSet(schema: ChoirySchemaIR, tableKey: string, table: TableIR, 
   }
 
   // Level 2: findWith<Relation> for ONE_TO_MANY
-  if (options.maxLevel >= 2 && table.primaryKey.length > 0) {
+  if (maxLevel >= 2 && table.primaryKey.length > 0) {
     for (const rel of findOneToManyRelations(schema, tableKey)) {
       const pk = pkColumns(table);
       const pkParams = pk.map((c) => `${c.name}: ${columnTsType(c)}`).join("; ");

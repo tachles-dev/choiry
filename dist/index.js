@@ -22,6 +22,7 @@ __exportStar(require("./core/dialects"), exports);
 __exportStar(require("./core/diagnostics"), exports);
 __exportStar(require("./core/mapType"), exports);
 __exportStar(require("./core/queryPlan"), exports);
+__exportStar(require("./core/levels"), exports);
 __exportStar(require("./parser"), exports);
 __exportStar(require("./analyzer"), exports);
 __exportStar(require("./composer"), exports);

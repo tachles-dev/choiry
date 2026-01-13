@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.composeQuestions = composeQuestions;
+const levels_1 = require("../core/levels");
 const naming_1 = require("../utils/naming");
 function scalarToTs(scalar) {
     switch (scalar) {
@@ -71,15 +72,16 @@ function findOneToManyRelations(schema, parentTableKey) {
 function tablePlanSet(schema, tableKey, table, options) {
     const plans = [];
     const row = rowTypeName(table);
-    // Level 1: findById
-    if (options.maxLevel >= 1 && table.primaryKey.length > 0) {
+    const maxLevel = (0, levels_1.clampPlanLevel)(options.maxLevel);
+    // Level 0: point lookups (FIND_BY_ID, EXISTS)
+    if (maxLevel >= 0 && table.primaryKey.length > 0) {
         const pk = pkColumns(table);
         const params = pk.map((c) => ({ name: c.name, tsType: columnTsType(c), optional: false }));
         plans.push(buildPlan("FIND_BY_ID", (0, naming_1.toCamelCase)(`find_${row}_by_id`), `Find a ${row} by primary key.`, tableKey, [{ name: "params", tsType: `{ ${params.map((p) => `${p.name}: ${p.tsType}`).join("; ")} }`, optional: false }], `${row} | null`));
         plans.push(buildPlan("EXISTS", (0, naming_1.toCamelCase)(`exists_${row}`), `Check whether a ${row} exists by primary key.`, tableKey, [{ name: "params", tsType: `{ ${params.map((p) => `${p.name}: ${p.tsType}`).join("; ")} }`, optional: false }], `boolean`));
     }
-    // Level 1: findMany
-    if (options.maxLevel >= 1) {
+    // Level 1: list + count
+    if (maxLevel >= 1) {
         const scalarCols = table.columns.filter((c) => c.scalarType !== "json");
         const whereShape = scalarCols
             .map((c) => `${c.name}?: ${columnTsType(c)}`)
@@ -100,11 +102,11 @@ function tablePlanSet(schema, tableKey, table, options) {
         ], `number`));
     }
     // Level 1 optional: listRecent
-    if (options.maxLevel >= 1 && hasSemantic(table, "created_at")) {
+    if (maxLevel >= 1 && hasSemantic(table, "created_at")) {
         plans.push(buildPlan("LIST_RECENT", (0, naming_1.toCamelCase)(`list_recent_${row}`), `List recent ${row} records ordered by created_at descending.`, tableKey, [{ name: "params", tsType: `{ limit?: number }`, optional: true }], `${row}[]`));
     }
     // Level 2: countByStatus
-    if (options.maxLevel >= 2) {
+    if (maxLevel >= 2) {
         const statuses = statusColumns(table);
         if (statuses.length > 0) {
             const statusCol = statuses[0];
@@ -112,7 +114,7 @@ function tablePlanSet(schema, tableKey, table, options) {
         }
     }
     // Level 2: sumCurrencyOverTime (requires currency + created_at)
-    if (options.maxLevel >= 2) {
+    if (maxLevel >= 2) {
         const currencies = currencyColumns(table);
         const created = createdAtColumns(table);
         if (currencies.length > 0 && created.length > 0) {
@@ -128,7 +130,7 @@ function tablePlanSet(schema, tableKey, table, options) {
         }
     }
     // Level 2: findWith<Relation> for ONE_TO_MANY
-    if (options.maxLevel >= 2 && table.primaryKey.length > 0) {
+    if (maxLevel >= 2 && table.primaryKey.length > 0) {
         for (const rel of findOneToManyRelations(schema, tableKey)) {
             const pk = pkColumns(table);
             const pkParams = pk.map((c) => `${c.name}: ${columnTsType(c)}`).join("; ");
